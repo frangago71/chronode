@@ -38,7 +38,8 @@ Con el backend en ejecución (`mvn spring-boot:run` en `backend/`), abre tu nave
      "fullName": "Carlos Gómez"
    }
    ```
-6. **Copia el valor del `accessToken`** generado (únicamente la cadena sin comillas).
+6. El registro también crea automáticamente un workspace personal y asigna al usuario el rol `OWNER`.
+7. **Copia el valor del `accessToken`** generado (únicamente la cadena sin comillas).
 
 ---
 
@@ -68,4 +69,4 @@ Con el backend en ejecución (`mvn spring-boot:run` en `backend/`), abre tu nave
 Puedes probar respuestas de error controladas:
 * **Credenciales erróneas:** En `POST /api/v1/auth/login`, introduce una contraseña incorrecta para observar la respuesta `401 Unauthorized`.
 * **Validación de campos:** En `POST /api/v1/auth/register`, envía un correo no válido o una contraseña de menos de 8 caracteres para observar el detalle de validación `400 Bad Request`.
-* **Email duplicado:** Intenta registrar dos veces consecutivas el mismo email para verificar la captura del conflicto con mensaje amigable.
+* **Email duplicado:** Intenta registrar dos veces consecutivas el mismo email para verificar la respuesta `400 Bad Request` con un mensaje descriptivo.

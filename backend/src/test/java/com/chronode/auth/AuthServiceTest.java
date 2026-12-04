@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.chronode.auth.dto.AuthResponse;
 import com.chronode.auth.dto.LoginRequest;
@@ -13,7 +14,13 @@ import com.chronode.security.UserPrincipal;
 import com.chronode.security.jwt.JwtTokenProvider;
 import com.chronode.user.User;
 import com.chronode.user.UserRepository;
+import com.chronode.workspace.Workspace;
+import com.chronode.workspace.WorkspaceMember;
+import com.chronode.workspace.WorkspaceMemberRepository;
+import com.chronode.workspace.WorkspaceRepository;
+import com.chronode.workspace.WorkspaceRole;
 import java.util.UUID;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +41,12 @@ class AuthServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private WorkspaceRepository workspaceRepository;
+
+    @Mock
+    private WorkspaceMemberRepository workspaceMemberRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -101,6 +114,7 @@ class AuthServiceTest {
         given(userRepository.existsByEmail("new@chronode.com")).willReturn(false);
         given(passwordEncoder.encode("password123")).willReturn("encodedPassword");
         given(userRepository.save(any(User.class))).willReturn(savedUser);
+        given(workspaceRepository.save(any(Workspace.class))).willAnswer(invocation -> invocation.getArgument(0));
         given(jwtTokenProvider.generateToken(any(UserPrincipal.class))).willReturn("mocked.jwt.token");
         given(jwtTokenProvider.getExpirationMs()).willReturn(3600000L);
 
@@ -110,7 +124,19 @@ class AuthServiceTest {
         assertThat(response.accessToken()).isEqualTo("mocked.jwt.token");
         assertThat(response.userId()).isEqualTo(userId);
         assertThat(response.email()).isEqualTo("new@chronode.com");
-        verify(userRepository).save(any(User.class));
+        final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(userCaptor.capture());
+        verify(passwordEncoder).encode(request.password());
+        assertThat(userCaptor.getValue().getPasswordHash()).isEqualTo("encodedPassword");
+        final ArgumentCaptor<Workspace> workspaceCaptor = ArgumentCaptor.forClass(Workspace.class);
+        verify(workspaceRepository).save(workspaceCaptor.capture());
+        assertThat(workspaceCaptor.getValue().getName()).isEqualTo("Espacio personal de Nuevo Usuario");
+        assertThat(workspaceCaptor.getValue().getCode()).startsWith("PERSONAL-");
+        final ArgumentCaptor<WorkspaceMember> memberCaptor = ArgumentCaptor.forClass(WorkspaceMember.class);
+        verify(workspaceMemberRepository).save(memberCaptor.capture());
+        assertThat(memberCaptor.getValue().getRole()).isEqualTo(WorkspaceRole.OWNER);
+        assertThat(memberCaptor.getValue().getUser()).isEqualTo(savedUser);
+        assertThat(memberCaptor.getValue().getWorkspace()).isEqualTo(workspaceCaptor.getValue());
     }
 
     @Test
@@ -122,5 +148,39 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.register(request))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("ya se encuentra registrado");
+        verifyNoInteractions(workspaceRepository, workspaceMemberRepository, passwordEncoder);
+    }
+
+    @Test
+    @DisplayName("Debería crear el workspace personal antes de generar el token")
+    void deberiaCrearWorkspacePersonalAntesDeGenerarToken() {
+        final RegisterRequest request = new RegisterRequest("new@chronode.com", "password123", "Nuevo Usuario");
+        final User savedUser = User.builder()
+            .email(request.email())
+            .fullName(request.fullName())
+            .passwordHash("encodedPassword")
+            .enabled(true)
+            .build();
+        savedUser.setId(UUID.randomUUID());
+
+        given(userRepository.existsByEmail(request.email())).willReturn(false);
+        given(passwordEncoder.encode(request.password())).willReturn("encodedPassword");
+        given(userRepository.save(any(User.class))).willReturn(savedUser);
+        given(workspaceRepository.save(any(Workspace.class))).willAnswer(invocation -> invocation.getArgument(0));
+        given(jwtTokenProvider.generateToken(any(UserPrincipal.class))).willReturn("mocked.jwt.token");
+        given(jwtTokenProvider.getExpirationMs()).willReturn(3600000L);
+
+        authService.register(request);
+
+        final org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(
+            userRepository,
+            workspaceRepository,
+            workspaceMemberRepository,
+            jwtTokenProvider
+        );
+        inOrder.verify(userRepository).save(any(User.class));
+        inOrder.verify(workspaceRepository).save(any(Workspace.class));
+        inOrder.verify(workspaceMemberRepository).save(any(WorkspaceMember.class));
+        inOrder.verify(jwtTokenProvider).generateToken(any(UserPrincipal.class));
     }
 }

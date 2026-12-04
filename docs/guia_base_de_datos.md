@@ -98,7 +98,7 @@ Set-Location C:\WS-frangago71\chronode\backend
 mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
-El perfil `dev` ejecuta `DataInitializer` y crea de forma idempotente usuarios, workspaces, membresías, niveles, nodos, tags y entradas de tiempo. El arranque normal no ejecuta ese inicializador.
+`spring-dotenv` carga las variables de `.env` y el perfil `dev` ejecuta `DataInitializer`, que crea de forma idempotente usuarios, workspaces, membresías, niveles, nodos, tags y entradas de tiempo. El arranque normal no ejecuta ese inicializador.
 
 ## 4. Modelo de datos
 

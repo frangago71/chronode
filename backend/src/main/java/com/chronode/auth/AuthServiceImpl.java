@@ -7,6 +7,12 @@ import com.chronode.security.UserPrincipal;
 import com.chronode.security.jwt.JwtTokenProvider;
 import com.chronode.user.User;
 import com.chronode.user.UserRepository;
+import com.chronode.workspace.Workspace;
+import com.chronode.workspace.WorkspaceMember;
+import com.chronode.workspace.WorkspaceMemberRepository;
+import com.chronode.workspace.WorkspaceRepository;
+import com.chronode.workspace.WorkspaceRole;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,6 +27,8 @@ public class AuthServiceImpl implements AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
+    private final WorkspaceRepository workspaceRepository;
+    private final WorkspaceMemberRepository workspaceMemberRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
 
@@ -60,6 +68,7 @@ public class AuthServiceImpl implements AuthService {
             .build();
 
         final User savedUser = userRepository.save(user);
+        createPersonalWorkspace(savedUser);
         final UserPrincipal principal = UserPrincipal.fromUser(savedUser);
         final String token = jwtTokenProvider.generateToken(principal);
         final long expiresInSeconds = jwtTokenProvider.getExpirationMs() / 1000;
@@ -71,6 +80,24 @@ public class AuthServiceImpl implements AuthService {
             savedUser.getId(),
             savedUser.getEmail(),
             savedUser.getFullName()
+        );
+    }
+
+    private void createPersonalWorkspace(final User user) {
+        final Workspace workspace = workspaceRepository.save(
+            Workspace.builder()
+                .name("Espacio personal de " + user.getFullName())
+                .code("PERSONAL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+                .description("Workspace personal creado durante el registro.")
+                .build()
+        );
+
+        workspaceMemberRepository.save(
+            WorkspaceMember.builder()
+                .user(user)
+                .workspace(workspace)
+                .role(WorkspaceRole.OWNER)
+                .build()
         );
     }
 }

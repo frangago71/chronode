@@ -32,7 +32,11 @@ public class AuthController {
     @SecurityRequirements
     @Operation(summary = "Iniciar sesión", description = "Valida credenciales de usuario y retorna un token JWT Bearer")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Autenticación exitosa"),
+        @ApiResponse(
+            responseCode = "200",
+            description = "Autenticación exitosa",
+            content = @Content(schema = @Schema(implementation = AuthResponse.class))
+        ),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
         @ApiResponse(responseCode = "401", description = "Credenciales incorrectas", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -45,7 +49,11 @@ public class AuthController {
     @SecurityRequirements
     @Operation(summary = "Registrar nuevo usuario", description = "Crea una cuenta de usuario y retorna un token JWT Bearer")
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Usuario registrado exitosamente"),
+        @ApiResponse(
+            responseCode = "201",
+            description = "Usuario registrado exitosamente",
+            content = @Content(schema = @Schema(implementation = AuthResponse.class))
+        ),
         @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o email ya existente", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody final RegisterRequest request) {
