@@ -71,8 +71,10 @@ En este modo la aplicación arranca normalmente, pero no crea datos de prueba au
 Para poblar PostgreSQL con datos locales para desarrollo y pruebas de la API, activa explícitamente el perfil `dev`:
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
+
+Spring Boot carga automáticamente las variables desde el archivo `.env` de la raíz mediante `spring-dotenv`.
 
 El inicializador del perfil `dev` crea de forma idempotente usuarios, workspaces, membresías, definiciones de nivel, nodos, tags y entradas de tiempo. Las credenciales disponibles son:
 

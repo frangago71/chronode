@@ -35,7 +35,7 @@ backend/target/surefire-reports/
 |---|---|---|:---:|---|
 | **HealthCheck** | `HealthCheckServiceTest` | Unitario | 1 | Verifica que el servicio devuelve `status: UP` y los metadatos de la aplicación sin levantar contexto Spring. |
 | **HealthCheck** | `HealthCheckControllerTest` | Capa web (`@WebMvcTest`) | 1 | Verifica que `GET /api/v1/health` responde `200 OK` con el JSON estructurado esperado. |
-| **Auth** | `AuthServiceTest` | Unitario (`MockitoExtension`) | 4 | Valida la lógica de negocio de login y registro, emisión de tokens JWT y manejo de excepciones por credenciales erróneas o email duplicado. |
+| **Auth** | `AuthServiceTest` | Unitario (`MockitoExtension`) | 5 | Valida login, registro, delegación del hash de contraseña, emisión de tokens JWT, creación ordenada del workspace personal y rechazo sin efectos secundarios para emails duplicados. |
 | **Auth** | `AuthControllerTest` | Capa web (`@WebMvcTest`) | 5 | Verifica endpoints `/api/v1/auth/login` y `/api/v1/auth/register`, códigos HTTP (200, 201), validación de campos (`@Valid`) y respuestas de error RFC 7807 (`ProblemDetail`). |
 | **Security** | `JwtTokenProviderTest` | Unitario | 6 | Comprueba la generación de tokens HMAC-SHA256, extracción de claims (`userId`, `email`), detección de firmas manipuladas, expiración, cadenas malformadas y nulos/vacíos. |
 | **Security** | `JwtAuthenticationFilterTest` | Unitario (`MockitoExtension`) | 4 | Comprueba la extracción del Bearer token en cabeceras HTTP, inyección de autenticación en el `SecurityContext` y omisión ante tokens ausentes o inválidos. |
@@ -67,15 +67,22 @@ Respuesta de ejemplo (`GET /api/v1/health`):
 - **`AuthServiceTest`**:
   - `deberiaRetornarAuthResponse_cuandoLoginEsExitoso`: Autentica credenciales vía `AuthenticationManager` y genera `AuthResponse` con token JWT válido.
   - `deberiaLanzarExcepcion_cuandoCredencialesSonInvalidas`: Comprueba lanzamiento de `BadCredentialsException` ante contraseñas incorrectas.
-  - `deberiaRegistrarUsuarioYRetornarAuthResponse_cuandoDatosSonValidos`: Encripta contraseña con BCrypt, persiste usuario y genera token de sesión.
+  - `deberiaRegistrarUsuarioYRetornarAuthResponse_cuandoDatosSonValidos`: Encripta la contraseña con BCrypt, persiste el usuario, crea su workspace personal y asigna la membresía `OWNER` antes de generar el token.
   - `deberiaLanzarExcepcion_cuandoEmailYaEstaRegistrado`: Rechaza con `IllegalArgumentException` si el correo ya está registrado en base de datos.
-
+  - `deberiaCrearWorkspacePersonalAntesDeGenerarToken`: Verifica el orden usuario -> workspace -> membresía -> token.
 - **`AuthControllerTest`**:
   - `deberiaRetornar200Ok_cuandoLoginEsValido`: `POST /api/v1/auth/login` devuelve `200 OK` con JSON `AuthResponse`.
   - `deberiaRetornar400BadRequest_cuandoLoginTieneCamposInvalidos`: `POST /api/v1/auth/login` devuelve `400 Bad Request` con `ProblemDetail` ante campos requeridos vacíos.
   - `deberiaRetornar201Created_cuandoRegistroEsValido`: `POST /api/v1/auth/register` crea usuario y responde `201 Created` con token.
-  - `deberiaRetornar400BadRequest_cuandoPasswordEsCorta`: Comprueba validación `@Size(min = 6)` con `400 Bad Request`.
+  - `deberiaRetornar400BadRequest_cuandoPasswordEsCorta`: Comprueba validación `@Size(min = 8)` con `400 Bad Request`.
   - `deberiaRetornar400BadRequest_cuandoEmailYaEstaRegistrado`: Captura excepción de negocio y la transforma en error RFC 7807 (`Parámetro inválido`).
+
+Los DTOs de autenticación son:
+
+- `RegisterRequest`: email, contraseña de 8 a 100 caracteres y nombre completo.
+- `LoginRequest`: email y contraseña.
+- `AuthResponse`: token JWT, tipo, expiración e identidad del usuario.
+- `UserResponse`: representación pública del usuario, sin exponer la contraseña.
 
 Respuesta de ejemplo exitosa de autenticación (`AuthResponse`):
 
@@ -142,10 +149,11 @@ Desde la raíz del proyecto:
 docker compose up -d
 ```
 
-Desde otra terminal, en `backend/`:
+Desde otra terminal, en la raíz del proyecto:
 
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```powershell
+Set-Location backend
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 ```
 
 Usuarios disponibles:

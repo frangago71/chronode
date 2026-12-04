@@ -45,33 +45,26 @@ El proyecto utiliza un archivo `.env` en la raíz del repositorio para centraliz
    docker compose up -d
    ```
 4. Arranca el backend con el perfil de desarrollo para habilitar el inicializador:
-   ```bash
-   cd backend
-   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+   ```powershell
+   Set-Location backend
+   mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
    ```
+
+   `spring-dotenv` carga automáticamente las variables desde el archivo `.env` de la raíz.
 
    El perfil `dev` crea usuarios, workspaces, niveles, nodos, tags y entradas de tiempo de prueba. El proceso es idempotente y no se ejecuta en producción ni en los tests por defecto.
 
 ### B. Ejecución del backend con variables cargadas
 Spring Boot lee directamente las variables de entorno del sistema operativo. Puedes ejecutarlas de las siguientes maneras:
 
-* **Desde terminal PowerShell (Windows):**
+* **Desde PowerShell (Windows):**
   ```powershell
-  # Cargar variables del .env temporalmente en la sesión
-  Get-Content .env | Where-Object { $_ -notmatch '^#' -and $_ -match '=' } | ForEach-Object {
-      $name, $value = $_.Split('=', 2)
-      [System.Environment]::SetEnvironmentVariable($name, $value, "Process")
-  }
-  cd backend
-  mvn spring-boot:run -Dspring-boot.run.profiles=dev
+  Set-Location backend
+  mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
   ```
 
 * **Desde terminal Bash / Linux / macOS:**
-  ```bash
-  export $(grep -v '^#' .env | xargs)
-  cd backend
-  mvn spring-boot:run -Dspring-boot.run.profiles=dev
-  ```
+  El script incluido es específico de PowerShell. En estos sistemas se deben exportar las variables de `.env` y ejecutar Maven desde `backend/`.
 
 * **Desde IntelliJ IDEA / Eclipse / VS Code:**
   Configurar la ruta del archivo `.env` en el *Run/Debug Configuration* (mediante plugins como *EnvFile* en IntelliJ o definiendo el archivo `envFile` en `launch.json` de VS Code).
