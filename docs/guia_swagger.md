@@ -65,7 +65,19 @@ Con el backend en ejecución (`mvn spring-boot:run` en `backend/`), abre tu nave
 
 ---
 
-### Paso 4: Comprobación de errores RFC 7807 (ProblemDetail)
+### Paso 4: Gestionar workspaces
+
+Con la sesión autorizada, utiliza los endpoints de la sección **Workspaces**:
+
+* `GET /api/v1/workspaces` lista los workspaces donde el usuario tiene membresía.
+* `POST /api/v1/workspaces` crea un espacio. Envía `name`, `code` único y, opcionalmente, `description`; el usuario autenticado queda como `OWNER`.
+* `GET /api/v1/workspaces/{workspaceId}` consulta un workspace del que se es miembro.
+* `PUT /api/v1/workspaces/{workspaceId}` actualiza `name` y `description`; requiere rol `OWNER` o `ADMIN`.
+
+Las respuestas incluyen la membresía, con identificador, email, nombre y rol. Los accesos sin membresía responden `403 Forbidden` en formato `ProblemDetail`.
+---
+
+### Paso 5: Comprobación de errores RFC 7807 (ProblemDetail)
 Puedes probar respuestas de error controladas:
 * **Credenciales erróneas:** En `POST /api/v1/auth/login`, introduce una contraseña incorrecta para observar la respuesta `401 Unauthorized`.
 * **Validación de campos:** En `POST /api/v1/auth/register`, envía un correo no válido o una contraseña de menos de 8 caracteres para observar el detalle de validación `400 Bad Request`.

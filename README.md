@@ -131,6 +131,7 @@ Para consultar la arquitectura, estilos y reglas de ingeniería, revisa los docu
 * [Estructura del proyecto](docs/estructura_del_proyecto.md): Organización y responsabilidades de carpetas en el monorepo.
 * [Estándares y seguridad](docs/estandares_y_seguridad.md): Modelo de autorización stateless (JWT) y directrices de código limpio.
 * [Guía de Swagger](docs/guia_swagger.md): Instrucciones para probar autenticación y endpoints con Swagger UI.
+* La sección **Workspaces** de Swagger permite listar, crear, consultar y actualizar espacios vinculados mediante membresía al usuario autenticado.
 * [Variables de entorno](docs/variables_de_entorno.md): Gestión de credenciales, secretos JWT y configuración por entorno.
 * [Tests](docs/tests.md): Estrategia de testing, clases disponibles y comandos de ejecución por módulo.
 * [Base de datos, Docker y DBeaver](docs/base_de_datos_docker_dbeaver.md): Configuración de PostgreSQL, contenedor, conexión visual y consultas útiles.

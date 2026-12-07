@@ -34,6 +34,7 @@ El backend sigue una arquitectura desacoplada por capas:
   * `mapper/`: Interfaces de MapStruct para transformación desacoplada entre entidades y DTOs.
   * `repository/`: Interfaces de Spring Data JPA con consultas acotadas por espacio de trabajo.
   * `service/`: Lógica de negocio y orquestación transaccional.
+  * `workspace/`: Entidades, repositorios de membresía, DTOs, `WorkspaceService` y `WorkspaceController` para la gestión aislada de workspaces.
 * `src/main/resources/`:
   * `application.yml`: Configuración de base de datos, Hibernate, dialecto PostgreSQL y Virtual Threads.
 
