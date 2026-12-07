@@ -40,6 +40,8 @@ backend/target/surefire-reports/
 | **Security** | `JwtTokenProviderTest` | Unitario | 6 | Comprueba la generación de tokens HMAC-SHA256, extracción de claims (`userId`, `email`), detección de firmas manipuladas, expiración, cadenas malformadas y nulos/vacíos. |
 | **Security** | `JwtAuthenticationFilterTest` | Unitario (`MockitoExtension`) | 4 | Comprueba la extracción del Bearer token en cabeceras HTTP, inyección de autenticación en el `SecurityContext` y omisión ante tokens ausentes o inválidos. |
 | **Config** | `SecurityConfigTest` | Integración web (`@WebMvcTest`) | 2 | Verifica la cadena de filtros de Spring Security: rechazo de acceso no autenticado a endpoints protegidos (`401 Unauthorized`) y autorización con Bearer token válido. |
+| **Workspace** | `WorkspaceServiceTest` | Unitario (`MockitoExtension`) | 5 | Verifica listado por membresías, creación con rol `OWNER` y denegación de accesos o actualizaciones no autorizados. |
+| **Workspace** | `WorkspaceControllerTest` | Capa web (`@WebMvcTest`) | 4 | Verifica autenticación, listado, creación y validación del request en `/api/v1/workspaces`. |
 
 ---
 
@@ -185,3 +187,13 @@ docker compose up -d
 ## Frontend (React + Vite)
 
 > Pendiente de añadir tests (Vitest / React Testing Library).
+
+#### 6. Workspaces (`com.chronode.workspace`)
+
+- **`WorkspaceServiceTest`**: comprueba que la creación asigna `OWNER`, el listado parte de las membresías del usuario autenticado y los accesos o actualizaciones sin autorización fallan sin persistir cambios.
+
+Ejecutar las pruebas del módulo:
+
+```bash
+mvn test -Dtest=WorkspaceServiceTest
+```
