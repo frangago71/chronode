@@ -8,13 +8,14 @@ Este documento describe la organización de carpetas y responsabilidades de los 
 
 ```text
 chronode/
-├── .guide/                 # Guías de arquitectura, flujos y estándares de desarrollo
-├── docs/                   # Documentación técnica complementaria del proyecto
+├── .github/                # Plantillas de issues y flujos de GitHub
 ├── backend/                # API REST desarrollada con Spring Boot 3 y Java 21
-├── frontend/               # Single Page Application con React, TypeScript y Vite
 ├── docker/                 # Scripts de aprovisionamiento de la base de datos
-├── docker-compose.yml      # Definición del contenedor PostgreSQL 16
+├── docs/                   # Documentación técnica complementaria del proyecto
+├── frontend/               # Single Page Application con React, TypeScript y Vite
+├── .env.example            # Plantilla de variables de entorno y secretos
 ├── .gitignore              # Reglas de exclusión para Git
+├── docker-compose.yml      # Definición del contenedor PostgreSQL 16
 └── README.md               # Resumen de la app e instrucciones de ejecución
 ```
 
@@ -33,6 +34,7 @@ El backend sigue una arquitectura desacoplada por capas:
   * `mapper/`: Interfaces de MapStruct para transformación desacoplada entre entidades y DTOs.
   * `repository/`: Interfaces de Spring Data JPA con consultas acotadas por espacio de trabajo.
   * `service/`: Lógica de negocio y orquestación transaccional.
+  * `workspace/`: Entidades, repositorios de membresía, DTOs, `WorkspaceService` y `WorkspaceController` para la gestión aislada de workspaces.
 * `src/main/resources/`:
   * `application.yml`: Configuración de base de datos, Hibernate, dialecto PostgreSQL y Virtual Threads.
 

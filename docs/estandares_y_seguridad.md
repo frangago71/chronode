@@ -11,6 +11,7 @@ Este documento resume los principios de seguridad, arquitectura y buenas prácti
 * **Aislamiento por espacio de trabajo (*Tenant isolation*):**
   * Todas las consultas de lectura y operaciones de escritura en niveles dinámicos, etiquetas y registros de tiempo deben estar acotadas al `workspaceId`.
   * La capa de servicio debe verificar la titularidad del espacio de trabajo respecto al usuario autenticado para evitar accesos cruzados (*BOLA*).
+  * La API de workspaces deriva el identificador de usuario del principal autenticado. El listado devuelve únicamente membresías propias y la consulta o actualización individual exige una entrada `WorkspaceMember` válida. Solo `OWNER` y `ADMIN` pueden actualizar; la creación asigna `OWNER` al creador.
 * **Cabeceras HTTP autorizadas en CORS:** `Authorization`, `Content-Type`, `X-Workspace-Id`.
 
 ---
